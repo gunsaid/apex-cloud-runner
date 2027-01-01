@@ -1,0 +1,21 @@
+name: APEX-OMEGA Cloud Autopilot
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Single Cloud Scan Cycle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global credential.helper store
+          echo "https://gunsaid:${GH_TOKEN}@github.com" > ~/.git-credentials
+          timeout 240 python3 autopilot.py || true
